@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Αναγνώριση Μακάμ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="use">
+<header>
+  <h1>Αναγνώριση Μακάμ</h1>
+</header>
+<main>
+  <section id="analyze">
+    <p id="modelInfo" class="note"></p>
+    <label>Ρεπερτόριο<select id="aRep"></select></label>
+    <label class="file">Διάλεξε τραγούδι<input type="file" id="aFile" accept="audio/*,.mp3,.wav,.flac,.m4a"></label>
+    <div id="aStatus" class="status"></div>
+    <div id="aResult"></div>
+  </section>
+
+  <section id="teach" hidden>
+    <label class="file">Διάλεξε αρχεία<input type="file" id="tFiles" accept="audio/*,.mp3,.wav,.flac,.m4a" multiple></label>
+    <label class="file">Διάλεξε φάκελο (υπολογιστής)<input type="file" id="tFolder" webkitdirectory multiple></label>
+    <div id="tStatus" class="status"></div>
+    <div id="form" class="card" hidden></div>
+  </section>
+
+  <section id="data" hidden>
+    <div id="counts" class="card"></div>
+    <div class="card">
+      <h2>Μοντέλο</h2>
+      <p class="note">Η εκπαίδευση γίνεται από τα αποθηκευμένα δεδομένα. Ανέβασε το model.json στο GitHub.</p>
+      <button id="bModel" class="main">Εκπαίδευση και λήψη model.json</button>
+      <button id="bEval">Έλεγχος ακρίβειας</button>
+      <div id="evalOut"></div>
+    </div>
+    <div class="card">
+      <h2>Αντίγραφο ασφαλείας</h2>
+      <p class="note">Κατέβαζέ το μετά από κάθε συνεδρία ταξινόμησης. Κράτα το ιδιωτικό.</p>
+      <button id="bExport">Λήψη data.json</button>
+      <label class="file">Επαναφορά από data.json<input type="file" id="bImport" accept=".json,application/json"></label>
+    </div>
+    <div class="card"><h2>Λίστες οργάνων</h2><div id="instr"></div></div>
+    <div class="card"><h2>Κομμάτια</h2><div id="items"></div></div>
+  </section>
+</main>
+<script src="engine.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

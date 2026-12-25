@@ -1,6 +1,7 @@
 /* Περιβάλλον χρήσης. Αλλαγές εδώ δεν απαιτούν νέα εκπαίδευση. */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const USE_ONLY = document.body.dataset.mode === 'use'; // xrisi.html: μόνο ανάλυση
 let config, db, published = null, items = [], extra = { melody: [], other: [], removed: [], makam: [], rhythm: [] };
 
 // ---------- αποθήκευση (IndexedDB) ----------
@@ -53,6 +54,7 @@ function currentModel() {
 }
 function refreshInfo() {
   const m = currentModel(), n = m ? new Set(m.samples.map(s => s.makam)).size : 0;
+  if (USE_ONLY) return void ($('#modelInfo').textContent = n < 2 ? 'Η εφαρμογή δεν είναι ακόμα έτοιμη.' : `Αναγνωρίζει ${n} μακάμ.`);
   $('#modelInfo').textContent = !m || !m.samples.length ? 'Δεν υπάρχει ακόμα μοντέλο. Ξεκίνα από την «Εκπαίδευση».'
     : `${m.local ? 'Δεδομένα αυτής της συσκευής' : 'Δημοσιευμένο model.json'}: ${m.samples.length} δείγματα, ${n} μακάμ.${n < 2 ? ' Χρειάζονται τουλάχιστον 2 μακάμ.' : ''}`;
 }
@@ -63,7 +65,7 @@ function showResult(a, rep, tonicOverride) {
   const tonic = r ? r.tonic : tonicOverride || Engine.finalNote(a.contour, a.hopSec);
   const rh = m ? Engine.classifyRhythm(a.rhythm, m, config, rep) : [];
   let html = '<div class="card"><h2>Μακάμ</h2>';
-  if (!r) html += '<p class="note">Χρειάζεται εκπαίδευση με τουλάχιστον 2 μακάμ (και αρκετά καθαρή μελωδία).</p>';
+  if (!r) html += `<p class="note">${USE_ONLY ? 'Δεν μπόρεσα να αναγνωρίσω μακάμ σε αυτό το αρχείο.' : 'Χρειάζεται εκπαίδευση με τουλάχιστον 2 μακάμ (και αρκετά καθαρή μελωδία).'}</p>`;
   else {
     if (r.low) html += '<p><b>Χαμηλή ομοιότητα:</b> μπορεί να είναι μακάμ που δεν έχω μάθει.</p>';
     html += bars(r.probs) + `<p class="note">Τα ποσοστά συγκρίνουν μόνο όσα μακάμ έχουν διδαχθεί.${rep && !r.filtered ? ' Λίγα δείγματα για το ρεπερτόριο, χρησιμοποιήθηκαν όλα.' : ''}</p>`;
@@ -265,11 +267,13 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
 
 (async () => {
   config = await (await fetch('config.json', { cache: 'no-cache' })).json();
-  db = await openDB();
-  items = await req(store('items').getAll());
-  Object.assign(extra, await req(store('meta').get('extra')) || {});
+  if (!USE_ONLY) {
+    db = await openDB();
+    items = await req(store('items').getAll());
+    Object.assign(extra, await req(store('meta').get('extra')) || {});
+  }
   try { const r = await fetch('model.json', { cache: 'no-cache' }); if (r.ok) published = await r.json(); } catch {}
-  navigator.storage && navigator.storage.persist && navigator.storage.persist();
+  if (!USE_ONLY) navigator.storage && navigator.storage.persist && navigator.storage.persist();
   $('#aRep').innerHTML = options(config.lists.repertoire, '', 'όλα / δεν ξέρω');
   refresh();
 })();
